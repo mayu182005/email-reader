@@ -28,3 +28,8 @@ export interface GraphCollection<T> {
   value: T[];
   '@odata.nextLink'?: string | null;
 }
+
+/** Graph error response body (system spec section 3). */
+export interface GraphErrorBody {
+  error: { code: string; message: string };
+}
