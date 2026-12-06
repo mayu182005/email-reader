@@ -15,6 +15,30 @@ const config = [
       '@typescript-eslint/no-explicit-any': 'error',
     },
   },
+  {
+    // FR-1: UI code (pages, route handlers, components) reaches mail only through MailProvider,
+    // obtained from '@/lib/mail/provider-factory'. It never touches Graph DTOs, the mapper or the mock.
+    files: ['src/app/**/*.{ts,tsx}', 'src/components/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: [
+                '@/lib/mail/providers/*',
+                '@/lib/mail/graph-types',
+                '@/lib/mail/schemas',
+                '@/lib/mail/mapper',
+                '**/mocks/**',
+              ],
+              message: 'FR-1: UI code must use MailProvider via @/lib/mail/provider-factory, not Graph or the mock directly.',
+            },
+          ],
+        },
+      ],
+    },
+  },
 ];
 
 export default config;
