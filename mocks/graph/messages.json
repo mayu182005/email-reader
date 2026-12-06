@@ -1,0 +1,101 @@
+{
+  "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#users('me')/mailFolders('inbox')/messages",
+  "value": [
+    {
+      "id": "AAMkAGI2TG93AAA=",
+      "receivedDateTime": "2026-12-01T09:15:00Z",
+      "subject": "Invoice #4821 for November",
+      "bodyPreview": "Hi, Please find the invoice for November attached.",
+      "from": {
+        "emailAddress": {
+          "name": "Priya Sharma",
+          "address": "priya.sharma@contoso.com"
+        }
+      },
+      "body": {
+        "contentType": "html",
+        "content": "<p>Hi,</p><p>Please find the invoice for November attached.</p>"
+      }
+    },
+    {
+      "id": "AAMkAGI2TG94AAA=",
+      "receivedDateTime": "2026-12-03T14:02:00Z",
+      "subject": "Lunch on Friday?",
+      "bodyPreview": "Hey, Are you free for lunch on Friday? The new place on 5th opens at noon. - Tom",
+      "from": {
+        "emailAddress": {
+          "name": "Tom Becker",
+          "address": "tom.becker@fabrikam.com"
+        }
+      },
+      "body": {
+        "contentType": "text",
+        "content": "Hey,\n\nAre you free for lunch on Friday?\nThe new place on 5th opens at noon.\n\n- Tom"
+      }
+    },
+    {
+      "id": "AAMkAGI2TG95AAA=",
+      "receivedDateTime": "2026-11-28T17:45:00Z",
+      "subject": null,
+      "bodyPreview": "Sent from my phone",
+      "from": {
+        "emailAddress": {
+          "name": "Lena Fischer",
+          "address": "lena.fischer@contoso.com"
+        }
+      },
+      "body": {
+        "contentType": "text",
+        "content": "Sent from my phone"
+      }
+    },
+    {
+      "id": "AAMkAGI2TG96AAA=",
+      "receivedDateTime": "2026-12-02T06:30:00Z",
+      "subject": "Your weekly report is ready",
+      "bodyPreview": "Your weekly usage report for 24-30 November is ready to view.",
+      "from": {
+        "emailAddress": {
+          "address": "no-reply@reports.fabrikam.com"
+        }
+      },
+      "body": {
+        "contentType": "html",
+        "content": "<p>Your weekly usage report for 24-30 November is ready to view.</p>"
+      }
+    },
+    {
+      "id": "AAMkAGI2TG97AAA=",
+      "receivedDateTime": "2026-12-04T11:20:00Z",
+      "subject": "Action required: verify your account",
+      "bodyPreview": "Please verify your account by clicking the link below.",
+      "from": {
+        "emailAddress": {
+          "name": "IT Helpdesk",
+          "address": "helpdesk@fabrikam.com"
+        }
+      },
+      "body": {
+        "contentType": "html",
+        "content": "<p>Please verify your account by clicking the link below.</p><script>window.__xss = true;</script><img src=\"x\" onerror=\"window.__xss = true\"><p><a href=\"javascript:window.__xss = true\">Verify now</a></p><iframe src=\"https://example.com\"></iframe><p><a href=\"https://example.com/help\">Help centre</a></p>"
+      }
+    },
+    {
+      "id": "AAMkAGI2TG98AAA=",
+      "receivedDateTime": "2026-11-30T08:05:00Z",
+      "subject": "Q1 planning notes (long)",
+      "bodyPreview": "Team, Here are the notes from this quarter's planning review. They are long on purpose, so please read them before Thursday. 1. Workstream 1: we agreed to keep scope fixed for the next two sprints, review risks every Monday, and publish a short status not",
+      "from": {
+        "emailAddress": {
+          "name": "Arjun Mehta",
+          "address": "arjun.mehta@contoso.com"
+        }
+      },
+      "body": {
+        "contentType": "text",
+        "content": "Team,\n\nHere are the notes from this quarter's planning review. They are long on purpose, so please read them before Thursday.\n\n1. Workstream 1: we agreed to keep scope fixed for the next two sprints, review risks every Monday, and publish a short status note in the shared channel. Owners should flag blockers early rather than waiting for the review, and any change to dates needs a short written reason.\n\n2. Workstream 2: we agreed to keep scope fixed for the next two sprints, review risks every Monday, and publish a short status note in the shared channel. Owners should flag blockers early rather than waiting for the review, and any change to dates needs a short written reason.\n\n3. Workstream 3: we agreed to keep scope fixed for the next two sprints, review risks every Monday, and publish a short status note in the shared channel. Owners should flag blockers early rather than waiting for the review, and any change to dates needs a short written reason.\n\n4. Workstream 4: we agreed to keep scope fixed for the next two sprints, review risks every Monday, and publish a short status note in the shared channel. Owners should flag blockers early rather than waiting for the review, and any change to dates needs a short written reason.\n\n5. Workstream 5: we agreed to keep scope fixed for the next two sprints, review risks every Monday, and publish a short status note in the shared channel. Owners should flag blockers early rather than waiting for the review, and any change to dates needs a short written reason.\n\n6. Workstream 6: we agreed to keep scope fixed for the next two sprints, review risks every Monday, and publish a short status note in the shared channel. Owners should flag blockers early rather than waiting for the review, and any change to dates needs a short written reason.\n\n7. Workstream 7: we agreed to keep scope fixed for the next two sprints, review risks every Monday, and publish a short status note in the shared channel. Owners should flag blockers early rather than waiting for the review, and any change to dates needs a short written reason.\n\n8. Workstream 8: we agreed to keep scope fixed for the next two sprints, review risks every Monday, and publish a short status note in the shared channel. Owners should flag blockers early rather than waiting for the review, and any change to dates needs a short written reason.\n\n9. Workstream 9: we agreed to keep scope fixed for the next two sprints, review risks every Monday, and publish a short status note in the shared channel. Owners should flag blockers early rather than waiting for the review, and any change to dates needs a short written reason.\n\n10. Workstream 10: we agreed to keep scope fixed for the next two sprints, review risks every Monday, and publish a short status note in the shared channel. Owners should flag blockers early rather than waiting for the review, and any change to dates needs a short written reason.\n\n11. Workstream 11: we agreed to keep scope fixed for the next two sprints, review risks every Monday, and publish a short status note in the shared channel. Owners should flag blockers early rather than waiting for the review, and any change to dates needs a short written reason.\n\n12. Workstream 12: we agreed to keep scope fixed for the next two sprints, review risks every Monday, and publish a short status note in the shared channel. Owners should flag blockers early rather than waiting for the review, and any change to dates needs a short written reason.\n\nThanks,\n\nArjun"
+      }
+    }
+  ],
+  "@odata.nextLink": null
+}
