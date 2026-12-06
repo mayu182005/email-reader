@@ -65,12 +65,12 @@ We will build a read-only mailbox viewer in Next.js and TypeScript. It shows eac
 
 **Acceptance criteria**
 
-- [ ] AC-1: Given the mock mailbox has 6 messages, when I open `/inbox`, then I see 6 rows sorted by received date, newest first.
-- [ ] AC-2: Each row shows sender name (or address), subject and received time.
-- [ ] AC-3: When I click a row, then `/inbox/[id]` shows from address, subject and the full body.
-- [ ] AC-4: An email whose HTML body contains a `<script>` tag renders without running the script.
-- [ ] AC-5: Visiting `/inbox/unknown-id` shows a "Message not found" page.
-- [ ] AC-6: `npm test` passes with no network access.
+- [x] AC-1: Given the mock mailbox has 6 messages, when I open `/inbox`, then I see 6 rows sorted by received date, newest first.
+- [x] AC-2: Each row shows sender name (or address), subject and received time.
+- [x] AC-3: When I click a row, then `/inbox/[id]` shows from address, subject and the full body.
+- [x] AC-4: An email whose HTML body contains a `<script>` tag renders without running the script.
+- [x] AC-5: Visiting `/inbox/unknown-id` shows a "Message not found" page.
+- [x] AC-6: `npm test` passes with no network access.
 
 ## 3. Graph API contract (mocked)
 
@@ -382,7 +382,7 @@ The work splits into 10 small tasks. Each one can be reviewed and tested on its 
 - [x] T7: `GET /api/emails` and `GET /api/emails/[id]` with route tests — FR-4, FR-5
 - [x] T8: `/inbox` list page with loading, empty and error states — US-1, US-2
 - [x] T9: `/inbox/[id]` detail page with sanitized `EmailBody` and not-found page — US-3, FR-6
-- [ ] T10: Playwright e2e covering the acceptance criteria
+- [x] T10: Playwright e2e covering the acceptance criteria
 
 **Switching to real Microsoft Graph later**
 
