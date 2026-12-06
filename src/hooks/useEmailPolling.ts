@@ -114,10 +114,13 @@ export function useEmailPolling(
     return () => {
       ctrl.abort();
       clearTimeout(timer);
-      clearTimeout(highlightTimer.current);
       document.removeEventListener('visibilitychange', onVisible);
     };
   }, [intervalSeconds, maxBackoffSeconds, poll]);
+
+  // The highlight timer outlives interval changes (which restart the effect above);
+  // clearing it there left new rows highlighted for good. Clear it only on unmount.
+  useEffect(() => () => clearTimeout(highlightTimer.current), []);
 
   const refreshNow = useCallback(() => kick.current(), []);
   return { emails, newIds, lastChecked, error, refreshNow };

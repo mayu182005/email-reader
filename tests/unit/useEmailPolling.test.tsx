@@ -186,6 +186,24 @@ describe('useEmailPolling: merging new mail (FR-12, AC-11)', () => {
     expect(result.current.newIds.size).toBe(0);
   });
 
+  it('FR-12: the highlight still clears after 10 s when the interval changes meanwhile', async () => {
+    fetchMock.mockResolvedValueOnce(ok([email('c', '2026-12-05T09:00:00Z')]));
+    const { result, rerender } = setup(5);
+    await advance(5_000);
+    expect(result.current.newIds.size).toBe(1);
+    rerender({ i: 300, m: 300 }); // user picks a slower interval while the row is highlighted
+    await advance(HIGHLIGHT_MS);
+    expect(result.current.newIds.size).toBe(0);
+  });
+
+  it('FR-12: clears the highlight timer on unmount', async () => {
+    fetchMock.mockResolvedValueOnce(ok([email('c', '2026-12-05T09:00:00Z')]));
+    const { unmount } = setup(5);
+    await advance(5_000);
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it('FR-12: keeps at most 200 emails', async () => {
     const many = Array.from({ length: 210 }, (_, i) =>
       email(`n${i}`, new Date(Date.UTC(2026, 11, 5, 0, i)).toISOString()),
