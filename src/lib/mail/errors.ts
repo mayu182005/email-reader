@@ -73,12 +73,17 @@ export interface ApiErrorBody {
   error: { code: string; message: string };
 }
 
-/** Maps any error to the API error response from the section 7 table. */
-export function toErrorResponse(err: unknown): NextResponse<ApiErrorBody> {
-  const mailError = toMailError(err);
+/** Logs a failure on the server with its upstream cause. NOT_FOUND is an ordinary result and is not logged. */
+export function logMailError(mailError: MailError): void {
   if (mailError.code !== 'NOT_FOUND') {
     console.error(`Mail request failed: ${mailError.code}`, mailError.cause ?? mailError);
   }
+}
+
+/** Maps any error to the API error response from the section 7 table. */
+export function toErrorResponse(err: unknown): NextResponse<ApiErrorBody> {
+  const mailError = toMailError(err);
+  logMailError(mailError);
 
   const headers = new Headers();
   if (mailError.code === 'THROTTLED' && mailError.retryAfterSeconds !== undefined) {

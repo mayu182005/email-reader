@@ -380,7 +380,7 @@ The work splits into 10 small tasks. Each one can be reviewed and tested on its 
 - [x] T5: `MockMailProvider` with sorting, `top`, latency and failure simulation — FR-2, FR-9
 - [x] T6: `MailError` and `toErrorResponse` mapping — section 7
 - [x] T7: `GET /api/emails` and `GET /api/emails/[id]` with route tests — FR-4, FR-5
-- [ ] T8: `/inbox` list page with loading, empty and error states — US-1, US-2
+- [x] T8: `/inbox` list page with loading, empty and error states — US-1, US-2
 - [ ] T9: `/inbox/[id]` detail page with sanitized `EmailBody` and not-found page — US-3, FR-6
 - [ ] T10: Playwright e2e covering the acceptance criteria
 
