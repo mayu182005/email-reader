@@ -16,9 +16,9 @@ const config = [
     },
   },
   {
-    // FR-1: UI code (pages, route handlers, components) reaches mail only through MailProvider,
+    // FR-1: UI code (pages, route handlers, components, hooks) reaches mail only through MailProvider,
     // obtained from '@/lib/mail/provider-factory'. It never touches Graph DTOs, the mapper or the mock.
-    files: ['src/app/**/*.{ts,tsx}', 'src/components/**/*.{ts,tsx}'],
+    files: ['src/app/**/*.{ts,tsx}', 'src/components/**/*.{ts,tsx}', 'src/hooks/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': [
         'error',
