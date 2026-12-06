@@ -1,4 +1,4 @@
-// Real Microsoft Graph provider: stub for now (system spec section 8, "Switching to real Microsoft Graph later").
+// Real Microsoft Graph provider: stub for now (system spec section 9, "Switching to real Microsoft Graph later").
 import type { Email, EmailSummary, MailProvider } from '../types';
 
 export class GraphMailProvider implements MailProvider {

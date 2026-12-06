@@ -1,4 +1,4 @@
-# Lint, typecheck, unit tests and Playwright e2e (system spec section 7, AC-1 to AC-6).
+# Lint, typecheck, unit tests and Playwright e2e (system spec section 8, AC-1 to AC-11).
 name: CI
 
 on:

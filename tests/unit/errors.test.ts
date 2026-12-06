@@ -20,7 +20,7 @@ afterEach(() => {
   consoleError.mockRestore();
 });
 
-describe('errors: section 7 error mapping table', () => {
+describe('errors: section 8 error mapping table', () => {
   it.each([
     ['Graph 404 ErrorItemNotFound', graphError(404, 'ErrorItemNotFound'), 'NOT_FOUND', 404, 'Message not found'],
     ['Graph 401', graphError(401, 'InvalidAuthenticationToken'), 'UNAUTHORIZED', 502, "Couldn't connect to the mailbox"],

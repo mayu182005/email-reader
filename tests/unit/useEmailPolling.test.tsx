@@ -324,14 +324,14 @@ describe('useEmailPolling: failures and backoff (FR-14, AC-10)', () => {
     expect(result.current.error).toBeNull();
   });
 
-  it('FR-14: a network failure shows the section 7 message', async () => {
+  it('FR-14: a network failure shows the section 8 message', async () => {
     fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
     const { result } = setup(10);
     await advance(10_000);
     expect(result.current.error).toBe(NETWORK_ERROR_MESSAGE);
   });
 
-  it('FR-14: an error response without a JSON body shows the section 7 message', async () => {
+  it('FR-14: an error response without a JSON body shows the section 8 message', async () => {
     fetchMock.mockResolvedValueOnce({ ok: false, status: 502, headers: new Headers(), json: async () => { throw new SyntaxError('bad'); } });
     const { result } = setup(10);
     await advance(10_000);

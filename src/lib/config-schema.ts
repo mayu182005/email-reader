@@ -1,4 +1,4 @@
-// Environment configuration schema (system spec section 7, FR-8; change 001 polling settings FR-10, FR-16).
+// Environment configuration schema (system spec section 8, FR-8; change 001 polling settings FR-10, FR-16).
 // Kept free of `server-only` so src/instrumentation.ts can validate settings at server start (AC-8).
 // App code imports `config` from '@/lib/config' instead.
 import { z } from 'zod';

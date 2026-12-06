@@ -83,7 +83,7 @@ describe('Graph fixture contract (FR-2, NFR-4)', () => {
     expect(new Set(messages.map((m) => m.id)).size).toBe(messages.length);
   });
 
-  it('NFR-4: has at least 6 messages covering the cases in section 7', () => {
+  it('NFR-4: has at least 6 messages covering the cases in section 8', () => {
     const parsed = graphCollectionSchema.parse(fixture).value;
     expect(parsed.length).toBeGreaterThanOrEqual(6);
     expect(parsed.some((m) => m.body?.contentType === 'html')).toBe(true);

@@ -1,4 +1,4 @@
-// Mail errors (system spec section 7). Providers throw Graph-side errors; everything above them
+// Mail errors (system spec section 8). Providers throw Graph-side errors; everything above them
 // (API routes, pages) only sees `MailError` and its small set of codes.
 import { NextResponse } from 'next/server';
 import { ZodError } from 'zod';
@@ -22,7 +22,7 @@ export class GraphHttpError extends Error {
 
 export type MailErrorCode = 'NOT_FOUND' | 'UNAUTHORIZED' | 'THROTTLED' | 'UPSTREAM_ERROR' | 'INVALID_DATA';
 
-/** HTTP status and UI message for each code (system spec section 7, "Error mapping"). */
+/** HTTP status and UI message for each code (system spec section 8, "Error mapping"). */
 export const MAIL_ERRORS: Readonly<Record<MailErrorCode, { status: number; message: string }>> = {
   NOT_FOUND: { status: 404, message: 'Message not found' },
   UNAUTHORIZED: { status: 502, message: "Couldn't connect to the mailbox" },
@@ -80,7 +80,7 @@ export function logMailError(mailError: MailError): void {
   }
 }
 
-/** Maps any error to the API error response from the section 7 table. */
+/** Maps any error to the API error response from the section 8 table. */
 export function toErrorResponse(err: unknown): NextResponse<ApiErrorBody> {
   const mailError = toMailError(err);
   logMailError(mailError);

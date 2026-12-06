@@ -7,7 +7,7 @@ import type { EmailSummary } from '@/lib/mail/types';
 
 export const MAX_LIST = 200;
 export const HIGHLIGHT_MS = 10_000;
-/** Section 7 message for network failures (no HTTP response at all). */
+/** Section 8 message for network failures (no HTTP response at all). */
 export const NETWORK_ERROR_MESSAGE = 'Mailbox service unavailable';
 
 const newestFirst = (a: EmailSummary, b: EmailSummary) =>

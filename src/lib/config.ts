@@ -1,4 +1,4 @@
-// Environment configuration, validated with Zod (system spec section 7, FR-8).
+// Environment configuration, validated with Zod (system spec section 8, FR-8).
 // Server-only: config will later hold Graph credentials (NFR-5).
 // The schema lives in config-schema.ts; src/instrumentation.ts also checks it at server start (AC-8).
 import 'server-only';

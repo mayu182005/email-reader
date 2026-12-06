@@ -12,7 +12,7 @@ This folder holds the project's specification. Code follows the spec, not the ot
 
 | # | Title | Type | Status | Version |
 | --- | --- | --- | --- | --- |
-| 001 | [Email polling](changes/001-email-polling.md) | Feature | Approved (revised 2026-12-07), not built | 0.2 |
+| 001 | [Email polling](changes/001-email-polling.md) | Feature | Merged | 0.2 |
 
 ## Workflow
 

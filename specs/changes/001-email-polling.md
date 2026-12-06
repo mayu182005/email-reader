@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Approved (revised 2026-12-07), not built |
+| **Status** | Merged into system spec 0.2 (2026-12-07) |
 | **Type** | Feature |
 | **Target version** | 0.2 |
 | **Requirement IDs added** | US-5 to US-7, FR-10 to FR-16, AC-7 to AC-11 |
@@ -71,7 +71,7 @@ A hidden tab sends nothing; a failure waits longer before the next try; only suc
 | `POLL_MAX_BACKOFF_SECONDS` | integer, 60–3600 | `300` | Upper limit for the wait after repeated failures |
 | `MOCK_NEW_MAIL_EVERY_SECONDS` | integer, 0 = off | `20` | Mock only. See "Simulated arrivals" below. Automated tests set `0`, except the AC-7 e2e test |
 
-**Startup validation**: `src/instrumentation.ts` loads `config.ts` in its `register()` hook, so `next start` and `next dev` stop at once with a clear message when a setting is invalid (AC-8), instead of failing on the first request.
+**Startup validation**: `src/instrumentation.ts` checks the environment in its `register()` hook with the schema from `src/lib/config-schema.ts` (`config.ts` itself is `server-only` and cannot load there). On an invalid setting it prints the `ConfigError` and exits with code 1, so `next start` and `next dev` stop at once with a clear message (AC-8) instead of failing on the first request. (Next.js on its own only logs an error thrown from `register()` and keeps serving 500s.)
 
 **Interval dropdown** (`PollIntervalSelect`): options are 10, 30, 60 and 300 s, plus "Default (N s)" when the server's `POLL_INTERVAL_SECONDS` is not one of them. The choice is saved in `localStorage`, read inside `try/catch` after the page has loaded (so server and browser render the same first). A stored value that is not one of the options, or is below 5 s, is ignored and the server default is used.
 
@@ -167,10 +167,12 @@ export function useEmailPolling(initial: EmailSummary[], intervalSeconds: number
     return () => {
       ctrl.abort();
       clearTimeout(timer);
-      clearTimeout(highlightTimer.current);
       document.removeEventListener('visibilitychange', onVisible);
     };
   }, [intervalSeconds, maxBackoffSeconds, poll]);
+
+  // The highlight timer must survive interval changes (which restart the effect above): clear it only on unmount.
+  useEffect(() => () => clearTimeout(highlightTimer.current), []);
 
   return { emails, newIds, lastChecked, error, refreshNow: () => kick.current() };
 }
@@ -233,7 +235,7 @@ Apply these when the change ships, then set this file's status to **Merged** and
 - [x] T12: `useEmailPolling` hook with pause, backoff, de-duplication and highlight timeout, plus fake-timer tests — FR-12 to FR-14, AC-9 to AC-11
 - [x] T13: `InboxDashboard` client component with interval dropdown, "N new" badge, "Last checked", "Refresh now" and polling error notice — US-5 to US-7, FR-11, FR-15
 - [x] T14: Second Playwright server and e2e test for new mail appearing through polling — AC-7
-- [ ] T15: Merge this change into `system-spec.md` (table above) and update `specs/README.md`
+- [x] T15: Merge this change into `system-spec.md` (table above) and update `specs/README.md`
 
 ## Revisions
 
@@ -247,3 +249,5 @@ Apply these when the change ships, then set this file's status to **Merged** and
 | 2026-12-07 | "Polling errors": notice shows the API's section 7 message | "Could not check for new mail" was not one of the section 7 messages |
 | 2026-12-07 | FR-14 cites `POLL_MAX_BACKOFF_SECONDS` (default 5 min) | FR-14 said a fixed 5 minutes while the setting is configurable |
 | 2026-12-07 | Sketch fixes: Zod 4 `z.iso.datetime()`; `since` and sorting compare times, not strings; highlight clears after 10 s; "Last checked" refreshes every 5 s | Bugs or gaps in the original sketches |
+| 2026-12-07 | Hook sketch: the highlight timer is cleared only on unmount, not in the polling effect's cleanup | Changing the interval restarted the effect and cancelled the 10 s highlight timer, so new rows stayed highlighted for good (FR-12). Found by the T14 e2e test; fixed in code (`ce6a54c`) |
+| 2026-12-07 | "Startup validation" describes what was built: `instrumentation.ts` uses `config-schema.ts` and exits with code 1 | `config.ts` is `server-only` and cannot load in `instrumentation.ts`; Next.js alone does not stop the server on a `register()` error |
