@@ -41,6 +41,13 @@ describe('/inbox page (US-1, US-2)', () => {
     ]);
   });
 
+  it('US-5: renders the polling dashboard with the configured default interval (FR-10)', async () => {
+    vi.mocked(provider.listMessages).mockResolvedValue([summary(1)]);
+    render(await InboxContent());
+    expect(screen.getByRole('button', { name: 'Refresh now' })).toBeTruthy();
+    expect((screen.getByLabelText('Check every') as HTMLSelectElement).value).toBe('30');
+  });
+
   it('US-1: shows the empty state when the mailbox is empty', async () => {
     vi.mocked(provider.listMessages).mockResolvedValue([]);
     render(await InboxContent());
