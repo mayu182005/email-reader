@@ -9,7 +9,9 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 const provider: MailProvider = { listMessages: vi.fn(), getMessage: vi.fn() };
 vi.mock('@/lib/mail/provider-factory', () => ({ getMailProvider: () => provider }));
 
+const { InboxContent } = await import('@/app/inbox/InboxContent');
 const { default: InboxPage } = await import('@/app/inbox/page');
+const { InboxSkeleton } = await import('@/components/InboxSkeleton');
 
 const summary = (i: number): EmailSummary => ({
   id: `id-${i}`,
@@ -30,9 +32,8 @@ afterEach(() => {
 describe('/inbox page (US-1, US-2)', () => {
   it('US-1: lists emails from the MailProvider, asking for 25 (FR-1, FR-9)', async () => {
     vi.mocked(provider.listMessages).mockResolvedValue([summary(3), summary(2), summary(1)]);
-    render(await InboxPage());
+    render(await InboxContent());
     expect(provider.listMessages).toHaveBeenCalledWith({ top: 25 });
-    expect(screen.getByRole('heading', { name: 'Inbox' })).toBeTruthy();
     expect(screen.getAllByTestId('email-row').map((r) => r.textContent)).toEqual([
       expect.stringContaining('Subject 3'),
       expect.stringContaining('Subject 2'),
@@ -42,7 +43,7 @@ describe('/inbox page (US-1, US-2)', () => {
 
   it('US-1: shows the empty state when the mailbox is empty', async () => {
     vi.mocked(provider.listMessages).mockResolvedValue([]);
-    render(await InboxPage());
+    render(await InboxContent());
     expect(screen.getByText('Your inbox is empty')).toBeTruthy();
   });
 
@@ -53,7 +54,7 @@ describe('/inbox page (US-1, US-2)', () => {
     [new TypeError('fetch failed'), 'Mailbox service unavailable'],
   ])('US-1: shows an error banner with Retry when listing fails (%s)', async (err, message) => {
     vi.mocked(provider.listMessages).mockRejectedValue(err);
-    render(await InboxPage());
+    render(await InboxContent());
     expect(screen.getByRole('alert').textContent).toContain(message);
     expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy();
     expect(screen.queryByTestId('email-row')).toBeNull();
@@ -64,17 +65,22 @@ describe('/inbox page (US-1, US-2)', () => {
     vi.mocked(provider.listMessages).mockRejectedValue(
       new GraphHttpError(401, { error: { code: 'InvalidAuthenticationToken', message: 'secret detail' } }),
     );
-    render(await InboxPage());
+    render(await InboxContent());
     expect(document.body.textContent).not.toContain('secret detail');
     expect(document.body.textContent).not.toContain('InvalidAuthenticationToken');
   });
 });
 
 describe('/inbox loading state', () => {
-  it('US-1: shows a skeleton while loading', async () => {
-    const { default: InboxLoading } = await import('@/app/inbox/loading');
-    render(<InboxLoading />);
+  it('US-1: the page shows the heading and a skeleton while the list loads', () => {
+    vi.mocked(provider.listMessages).mockReturnValue(new Promise(() => {})); // never resolves
+    render(<InboxPage />);
+    expect(screen.getByRole('heading', { name: 'Inbox' })).toBeTruthy();
     expect(screen.getByTestId('inbox-skeleton')).toBeTruthy();
+  });
+
+  it('US-1: the skeleton announces loading to screen readers', () => {
+    render(<InboxSkeleton />);
     expect(screen.getByText('Loading inbox…')).toBeTruthy();
   });
 });

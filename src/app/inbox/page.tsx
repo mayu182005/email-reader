@@ -1,32 +1,21 @@
-// /inbox: list of emails (US-1, US-2). Server Component; reads mail through MailProvider (FR-1).
+// /inbox: list of emails (US-1, US-2). The heading renders at once; the list streams in behind a skeleton.
+// The skeleton is a <Suspense> fallback here rather than loading.tsx, so it does not also wrap /inbox/[id]
+// (which would stream that page and stop notFound() from returning HTTP 404).
 import type { Metadata } from 'next';
-import { EmailList } from '@/components/EmailList';
-import { ErrorBanner } from '@/components/ErrorBanner';
-import { logMailError, toMailError } from '@/lib/mail/errors';
-import { getMailProvider } from '@/lib/mail/provider-factory';
-import type { EmailSummary } from '@/lib/mail/types';
+import { Suspense } from 'react';
+import { InboxSkeleton } from '@/components/InboxSkeleton';
+import { InboxContent } from './InboxContent';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Inbox · Email Reader' };
 
-const INBOX_PAGE_SIZE = 25; // FR-9 default
-
-export default async function InboxPage() {
-  let emails: EmailSummary[] | null = null;
-  let errorMessage: string | null = null;
-
-  try {
-    emails = await getMailProvider().listMessages({ top: INBOX_PAGE_SIZE });
-  } catch (err) {
-    const mailError = toMailError(err);
-    logMailError(mailError);
-    errorMessage = mailError.message;
-  }
-
+export default function InboxPage() {
   return (
     <main className="mx-auto max-w-5xl px-4 py-6">
       <h1 className="mb-4 text-2xl font-semibold">Inbox</h1>
-      {errorMessage !== null ? <ErrorBanner message={errorMessage} /> : <EmailList emails={emails ?? []} />}
+      <Suspense fallback={<InboxSkeleton />}>
+        <InboxContent />
+      </Suspense>
     </main>
   );
 }

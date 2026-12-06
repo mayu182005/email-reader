@@ -1,1 +1,11 @@
 @import "tailwindcss";
+
+/* Readable defaults for sanitized HTML email bodies (Tailwind's reset removes them). */
+@layer components {
+  .email-html p { margin-block: 0.75em; }
+  .email-html a { color: var(--color-blue-700); text-decoration: underline; }
+  .email-html ul { list-style: disc; padding-inline-start: 1.5em; }
+  .email-html ol { list-style: decimal; padding-inline-start: 1.5em; }
+  .email-html img { max-width: 100%; height: auto; }
+  .email-html table { max-width: 100%; }
+}

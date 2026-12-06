@@ -1,8 +1,7 @@
-// Loading skeleton for /inbox (system spec section 6).
-export default function InboxLoading() {
+// Loading skeleton for the inbox list (system spec section 6).
+export function InboxSkeleton() {
   return (
-    <main className="mx-auto max-w-5xl px-4 py-6" aria-busy="true">
-      <h1 className="mb-4 text-2xl font-semibold">Inbox</h1>
+    <div aria-busy="true">
       <p className="sr-only">Loading inbox…</p>
       <ul className="space-y-3" data-testid="inbox-skeleton" aria-hidden="true">
         {Array.from({ length: 6 }, (_, i) => (
@@ -13,6 +12,6 @@ export default function InboxLoading() {
           </li>
         ))}
       </ul>
-    </main>
+    </div>
   );
 }
