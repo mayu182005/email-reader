@@ -2,9 +2,9 @@
 
 | | |
 | --- | --- |
-| **Version** | 0.1 |
+| **Version** | 0.1.1 |
 | **Status** | Approved, being built |
-| **Last updated** | 2026-12-06 |
+| **Last updated** | 2026-12-07 |
 | **Pending changes** | [001 Email polling](changes/001-email-polling.md) (approved, not merged) |
 
 > This file is the source of truth for how the system behaves **today**.
@@ -65,7 +65,7 @@ We will build a read-only mailbox viewer in Next.js and TypeScript. It shows eac
 
 **Acceptance criteria**
 
-- [ ] AC-1: Given the mock mailbox has 5 messages, when I open `/inbox`, then I see 5 rows sorted by received date, newest first.
+- [ ] AC-1: Given the mock mailbox has 6 messages, when I open `/inbox`, then I see 6 rows sorted by received date, newest first.
 - [ ] AC-2: Each row shows sender name (or address), subject and received time.
 - [ ] AC-3: When I click a row, then `/inbox/[id]` shows from address, subject and the full body.
 - [ ] AC-4: An email whose HTML body contains a `<script>` tag renders without running the script.
@@ -407,3 +407,4 @@ No UI, route or mapper code should need to change for this switch. If it does, t
 | Version | Date | Change | Spec |
 | --- | --- | --- | --- |
 | 0.1 | 2026-12-03 | Initial mailbox reader with mocked Graph | this file |
+| 0.1.1 | 2026-12-07 | Fix AC-1: 6 messages, matching the 6 fixtures section 7 requires (was 5) | this file |
