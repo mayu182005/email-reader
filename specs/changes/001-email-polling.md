@@ -232,7 +232,7 @@ Apply these when the change ships, then set this file's status to **Merged** and
 - [x] T11: Polling settings in `config.ts` with startup validation (`instrumentation.ts`); `since` in the API, schema and mock provider; simulated arrivals (`MOCK_NEW_MAIL_EVERY_SECONDS`) — FR-10, FR-16, AC-8
 - [x] T12: `useEmailPolling` hook with pause, backoff, de-duplication and highlight timeout, plus fake-timer tests — FR-12 to FR-14, AC-9 to AC-11
 - [x] T13: `InboxDashboard` client component with interval dropdown, "N new" badge, "Last checked", "Refresh now" and polling error notice — US-5 to US-7, FR-11, FR-15
-- [ ] T14: Second Playwright server and e2e test for new mail appearing through polling — AC-7
+- [x] T14: Second Playwright server and e2e test for new mail appearing through polling — AC-7
 - [ ] T15: Merge this change into `system-spec.md` (table above) and update `specs/README.md`
 
 ## Revisions
