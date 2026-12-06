@@ -374,7 +374,7 @@ Name tests after the requirement they cover, e.g. `it('FR-7: shows (no subject) 
 The work splits into 10 small tasks. Each one can be reviewed and tested on its own, and each maps to the requirements above.
 
 - [x] T1: Scaffold Next.js 15 + TypeScript strict + Tailwind + Vitest + Playwright
-- [ ] T2: `config.ts` with Zod env parsing (`MAIL_PROVIDER`, mock flags) — FR-8
+- [x] T2: `config.ts` with Zod env parsing (`MAIL_PROVIDER`, mock flags) — FR-8
 - [ ] T3: Graph DTO types and Zod schemas; write the 6 fixture messages — FR-2
 - [ ] T4: Domain types, `MailProvider` interface and mapper with unit tests — FR-1, FR-3, FR-7
 - [ ] T5: `MockMailProvider` with sorting, `top`, latency and failure simulation — FR-2, FR-9
