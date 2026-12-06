@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Approved, not built |
+| **Status** | Approved (revised 2026-12-07), not built |
 | **Type** | Feature |
 | **Target version** | 0.2 |
 | **Requirement IDs added** | US-5 to US-7, FR-10 to FR-16, AC-7 to AC-11 |
@@ -29,16 +29,16 @@ The React dashboard polls `GET /api/emails?since=<newest receivedAt>` every `POL
 | ID | Requirement |
 | --- | --- |
 | FR-10 | The dashboard polls `GET /api/emails?since=<newest receivedAt>` every `POLL_INTERVAL_SECONDS` (default 30, allowed 5–3600). |
-| FR-11 | The user can override the interval on the dashboard (10, 30, 60 or 300 s). The choice is kept in the browser, and values below 5 s are not allowed. |
+| FR-11 | The user can override the interval on the dashboard: 10, 30, 60 or 300 s, plus the server default as "Default (N s)" when `POLL_INTERVAL_SECONDS` is not one of those. The choice is kept in the browser; a stored value that is not one of the options, or is below 5 s, is ignored. |
 | FR-12 | New messages are merged into the list without duplicates (by `id`), sorted newest first, and highlighted for 10 s with an "N new" badge. |
 | FR-13 | Polls never overlap. Polling pauses while the browser tab is hidden and runs at once when it becomes visible again. |
-| FR-14 | After a failed poll, the wait doubles on each failure up to 5 minutes, honouring `Retry-After` on 429. The wait resets after the next successful poll. |
+| FR-14 | After a failed poll, the wait doubles on each failure up to `POLL_MAX_BACKOFF_SECONDS` (default 5 minutes), honouring `Retry-After` on 429. The wait resets after the next successful poll. |
 | FR-15 | The dashboard shows "Last checked" time and a "Refresh now" button. |
-| FR-16 | The mock provider can simulate new mail arriving every `MOCK_NEW_MAIL_EVERY_SECONDS`. |
+| FR-16 | The mock provider can simulate new mail arriving every `MOCK_NEW_MAIL_EVERY_SECONDS` (0 = off). Arrivals are calculated from the server start time, so every request sees the same arrivals and `getMessage` can open them. |
 
 **Acceptance criteria**
 
-- [ ] AC-7: Given the interval is 10 s and the mock delivers a new message, when 10 s pass, then the message appears at the top of the list with a "1 new" badge and no page reload.
+- [ ] AC-7: Given the interval is 5 s and the mock delivers a new message every 3 s, when the next poll runs, then the new message appears at the top of the list with an "N new" badge (N ≥ 1) and no page reload.
 - [ ] AC-8: Given `POLL_INTERVAL_SECONDS=2`, when the app starts, then config validation fails with a clear message.
 - [ ] AC-9: When the tab is hidden for 2 minutes, then no requests are sent; when it is shown again, one request is sent at once.
 - [ ] AC-10: When the API returns 429 with `Retry-After: 60`, then the next poll happens no sooner than 60 s later.
@@ -54,7 +54,7 @@ flowchart LR
   P -- "visible again: poll now" --> F
   F --> OK{"OK?"}
   OK -- yes --> M["Merge new mail<br/>dedupe, highlight"]
-  OK -- no --> BO["Back off<br/>2x wait, max 5 min<br/>honours Retry-After"]
+  OK -- no --> BO["Back off<br/>2x wait, max 5 min (default)<br/>honours Retry-After"]
   M -- next cycle --> W
   BO -- next cycle --> W
 ```
@@ -69,11 +69,19 @@ A hidden tab sends nothing; a failure waits longer before the next try; only suc
 | --- | --- | --- | --- |
 | `POLL_INTERVAL_SECONDS` | integer, 5–3600 | `30` | Read on the server and passed to the dashboard as a prop; no `NEXT_PUBLIC_` variable needed |
 | `POLL_MAX_BACKOFF_SECONDS` | integer, 60–3600 | `300` | Upper limit for the wait after repeated failures |
-| `MOCK_NEW_MAIL_EVERY_SECONDS` | integer, 0 = off | `20` | Mock only: a new message from a template pool "arrives" every N s with `receivedDateTime` = now |
+| `MOCK_NEW_MAIL_EVERY_SECONDS` | integer, 0 = off | `20` | Mock only. See "Simulated arrivals" below. Automated tests set `0`, except the AC-7 e2e test |
 
-The user can override the interval from a dropdown on the dashboard (10, 30, 60 or 300 s). The choice is saved in `localStorage` (read inside `try/catch`) and cannot go below 5 s.
+**Startup validation**: `src/instrumentation.ts` loads `config.ts` in its `register()` hook, so `next start` and `next dev` stop at once with a clear message when a setting is invalid (AC-8), instead of failing on the first request.
 
-**Since cursor**: the client sends the `receivedAt` of the newest message it holds. The API treats it as inclusive (`receivedDateTime ge since`), and the client drops ids it already has, so two messages with the same timestamp are never lost. Using the message's own time, not the browser clock, avoids errors from clock differences.
+**Interval dropdown** (`PollIntervalSelect`): options are 10, 30, 60 and 300 s, plus "Default (N s)" when the server's `POLL_INTERVAL_SECONDS` is not one of them. The choice is saved in `localStorage`, read inside `try/catch` after the page has loaded (so server and browser render the same first). A stored value that is not one of the options, or is below 5 s, is ignored and the server default is used.
+
+**Simulated arrivals** (mock only, FR-16): the mock records the server start time once. Arrival *i* (*i* = 1, 2, …) has id `mock-new-<i>`, content from a small rotating template pool, and `receivedDateTime` = start + *i* × N seconds. Only arrivals whose time has passed are returned. No state is stored, so every request (and every new `MockMailProvider` instance) sees the same arrivals, `getMessage('mock-new-3')` works, and results are repeatable.
+
+**Since cursor**: the client sends the `receivedAt` of the newest message it holds. The API treats it as inclusive (`receivedDateTime ge since`), and the client drops ids it already has, so two messages with the same timestamp are never lost. Using the message's own time, not the browser clock, avoids errors from clock differences. `since` must be ISO 8601 UTC with a `Z` suffix (the format the API returns), and dates are compared as times, not as strings.
+
+**Polling errors**: when a poll fails, the list stays visible and a small notice above it shows the API's error message (the section 7 UI messages, e.g. "Too many requests, try again shortly"). The notice clears after the next successful poll.
+
+**Highlight and "Last checked"**: new rows are highlighted for 10 s; a new arrival restarts the 10 s, and the "N new" badge counts the rows still highlighted. "Last checked 12 s ago" refreshes every 5 s.
 
 **Polling hook (sketch)**
 
@@ -84,6 +92,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { EmailSummary } from '@/lib/mail/types';
 
 const MAX_LIST = 200;
+const HIGHLIGHT_MS = 10_000;
+const newestFirst = (a: EmailSummary, b: EmailSummary) => Date.parse(b.receivedAt) - Date.parse(a.receivedAt);
 
 export function useEmailPolling(initial: EmailSummary[], intervalSeconds: number, maxBackoffSeconds = 300) {
   const [emails, setEmails] = useState(initial);
@@ -92,6 +102,7 @@ export function useEmailPolling(initial: EmailSummary[], intervalSeconds: number
   const [error, setError] = useState<string | null>(null);
   const emailsRef = useRef(initial);
   const kick = useRef<() => void>(() => {});
+  const highlightTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const poll = useCallback(async (signal: AbortSignal) => {
     const since = emailsRef.current[0]?.receivedAt;
@@ -99,18 +110,19 @@ export function useEmailPolling(initial: EmailSummary[], intervalSeconds: number
     const res = await fetch(`/api/emails?${qs}`, { signal, cache: 'no-store' });
     if (!res.ok) {
       const retryAfter = Number(res.headers.get('Retry-After')) || 0;
-      throw Object.assign(new Error(`HTTP ${res.status}`), { retryAfter });
+      const body = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
+      throw Object.assign(new Error(body?.error?.message ?? 'Mailbox service unavailable'), { retryAfter });
     }
     const { items } = (await res.json()) as { items: EmailSummary[] };
     const known = new Set(emailsRef.current.map((e) => e.id));
     const fresh = items.filter((e) => !known.has(e.id));
     if (fresh.length > 0) {
-      const merged = [...fresh, ...emailsRef.current]
-        .sort((a, b) => b.receivedAt.localeCompare(a.receivedAt))
-        .slice(0, MAX_LIST);
+      const merged = [...fresh, ...emailsRef.current].sort(newestFirst).slice(0, MAX_LIST);
       emailsRef.current = merged;
       setEmails(merged);
-      setNewIds(new Set(fresh.map((e) => e.id)));
+      setNewIds((prev) => new Set([...prev, ...fresh.map((e) => e.id)]));
+      clearTimeout(highlightTimer.current);
+      highlightTimer.current = setTimeout(() => setNewIds(new Set()), HIGHLIGHT_MS);
     }
     setLastChecked(new Date());
     setError(null);
@@ -138,8 +150,9 @@ export function useEmailPolling(initial: EmailSummary[], intervalSeconds: number
         if (ctrl.signal.aborted) return;
         failures += 1;
         const retryAfterMs = ((err as { retryAfter?: number }).retryAfter ?? 0) * 1000;
+        // Doubles on each failure: 2x, 4x, 8x... the interval, capped at maxBackoffSeconds.
         const backoffMs = Math.min(intervalSeconds * 1000 * 2 ** failures, maxBackoffSeconds * 1000);
-        setError('Could not check for new mail');
+        setError((err as Error).message);
         schedule(Math.max(backoffMs, retryAfterMs));
       } finally {
         running = false;
@@ -154,6 +167,7 @@ export function useEmailPolling(initial: EmailSummary[], intervalSeconds: number
     return () => {
       ctrl.abort();
       clearTimeout(timer);
+      clearTimeout(highlightTimer.current);
       document.removeEventListener('visibilitychange', onVisible);
     };
   }, [intervalSeconds, maxBackoffSeconds, poll]);
@@ -166,12 +180,19 @@ export function useEmailPolling(initial: EmailSummary[], intervalSeconds: number
 
 **Dashboard wiring**
 
-```tsx
-// src/app/inbox/page.tsx (Server Component: first render, then hands over to React)
-export const dynamic = 'force-dynamic';
+The `/inbox` page keeps its current shape: the heading renders at once and `InboxContent` streams in behind the `<Suspense>` skeleton. `InboxContent` loads the first page of mail on the server and hands it to the client dashboard.
 
-export default async function InboxPage() {
-  const initialEmails = await getMailProvider().listMessages({ top: 25 });
+```tsx
+// src/app/inbox/InboxContent.tsx (async Server Component inside the page's <Suspense>)
+export async function InboxContent() {
+  let initialEmails: EmailSummary[];
+  try {
+    initialEmails = await getMailProvider().listMessages({ top: 25 });
+  } catch (err) {
+    const mailError = toMailError(err);
+    logMailError(mailError);
+    return <ErrorBanner message={mailError.message} />; // no polling until Retry succeeds
+  }
   return (
     <InboxDashboard
       initialEmails={initialEmails}
@@ -182,7 +203,11 @@ export default async function InboxPage() {
 }
 ```
 
-`InboxDashboard` is a `'use client'` component. It holds the chosen interval, calls `useEmailPolling`, and renders `EmailList`, `PollIntervalSelect`, the "N new" badge, "Last checked 12 s ago" and "Refresh now".
+If the first load fails, the error banner with Retry is shown as before and polling does not start; Retry re-renders the page, and polling starts once the first load succeeds.
+
+`InboxDashboard` is a `'use client'` component. It holds the chosen interval, calls `useEmailPolling`, and renders `EmailList` (with highlighted rows), `PollIntervalSelect`, the "N new" badge, "Last checked 12 s ago", "Refresh now" and the polling error notice.
+
+**E2E setup**: `npm run test:e2e` runs `next build` once, then Playwright starts two servers from that build: port 3100 with `MOCK_NEW_MAIL_EVERY_SECONDS=0` for AC-1 to AC-5, and port 3101 with `MOCK_NEW_MAIL_EVERY_SECONDS=3` and `POLL_INTERVAL_SECONDS=5` for AC-7.
 
 **Scaling note**: each open dashboard polls on its own. That is fine for one mailbox and a few users. For many users or mailboxes, move polling to the server (one poll per mailbox, results cached and pushed to browsers), and use Graph change notifications or delta queries.
 
@@ -194,18 +219,31 @@ Apply these when the change ships, then set this file's status to **Merged** and
 | --- | --- |
 | 1. Overview | "read-only mailbox viewer in Next.js and TypeScript" becomes "read-only mailbox dashboard in Next.js, React and TypeScript. It polls the mailbox at an interval set in seconds and shows new mail without a page reload." First in-scope bullet: "A dashboard listing emails ... refreshed by polling at a configurable interval in seconds". |
 | 2. Requirements | Add US-5 to US-7, FR-10 to FR-16, AC-7 to AC-11 from this file. |
-| 4. Domain model | `ListOptions` becomes `{ top?: number; since?: string }` (`since` = ISO 8601, inclusive). |
-| 5. Architecture | Tech choices: Framework = "Next.js 15 (App Router, Route Handlers); React 19 client components for the polling dashboard". Folder structure: add `src/hooks/useEmailPolling.ts`, `src/components/InboxDashboard.tsx`, `src/components/PollIntervalSelect.tsx`. Diagram: browser box becomes "React UI, polls every N s". Mock provider: `listMessages({ top = 25, since })` includes simulated arrivals and filters `m.receivedDateTime >= since`. |
-| 6. API and UI | `GET /api/emails` accepts `since` (ISO 8601, optional, inclusive); Zod adds `since: z.string().datetime().optional()`; 400 message "Invalid top or since". `/inbox` row: React dashboard that polls for new mail; states add "N new" badge, highlighted rows for 10 s, "Last checked", interval dropdown, "Refresh now". |
-| New section: Email polling | Insert the Design section above (diagram, settings, since cursor, hook, wiring, scaling note) after section 6. Renumber later sections. |
-| 7. Errors, config, testing | Point to the polling settings. Add polling tests: `useEmailPolling` with Vitest fake timers and mocked `fetch` (interval, no overlap, hidden tab pause, backoff, `Retry-After`, dedupe); Playwright test with `MOCK_NEW_MAIL_EVERY_SECONDS=3` and a 5 s interval waiting for a new row. |
+| 4. Domain model | `ListOptions` becomes `{ top?: number; since?: string }` (`since` = ISO 8601 UTC, inclusive). |
+| 5. Architecture | Tech choices: Framework = "Next.js 15 (App Router, Route Handlers); React 19 client components for the polling dashboard". Folder structure: add `src/instrumentation.ts`, `src/hooks/useEmailPolling.ts`, `src/components/InboxDashboard.tsx`, `src/components/PollIntervalSelect.tsx`. Diagram: browser box becomes "React UI, polls every N s". Mock provider: `listMessages({ top = 25, since })` includes simulated arrivals and keeps messages received at or after `since` (compared as times). |
+| 6. API and UI | `GET /api/emails` accepts `since` (ISO 8601 UTC, optional, inclusive); Zod adds `since: z.iso.datetime().optional()`; 400 message "Invalid top or since". `/inbox` row: React dashboard that polls for new mail; states add "N new" badge, highlighted rows for 10 s, "Last checked", interval dropdown, "Refresh now", polling error notice. |
+| New section: Email polling | Insert the Design section above (diagram, settings, startup validation, interval dropdown, simulated arrivals, since cursor, polling errors, highlight, hook, wiring, e2e setup, scaling note) after section 6. Renumber later sections and update code comments that cite section numbers. |
+| 7. Errors, config, testing | Point to the polling settings. Add polling tests: `useEmailPolling` with Vitest fake timers and mocked `fetch` (interval, no overlap, hidden tab pause, backoff, `Retry-After`, dedupe, highlight timeout); Playwright test on the second server (`MOCK_NEW_MAIL_EVERY_SECONDS=3`, 5 s interval) waiting for a new row. All other tests run with `MOCK_NEW_MAIL_EVERY_SECONDS=0`. |
 | 8. Tasks / real Graph | Add T11 to T14 below. Graph step 3: for polling, send `since` as `$filter=receivedDateTime ge {since}`, or switch to the delta query (`/me/mailFolders/inbox/messages/delta`). |
 | Change log | Add row: 0.2, date, "Email polling", `changes/001-email-polling.md`. |
 
 ## Tasks
 
-- [ ] T11: Add `since` to the API, schema and mock provider, plus simulated arrivals (`MOCK_NEW_MAIL_EVERY_SECONDS`) — FR-10, FR-16
-- [ ] T12: `useEmailPolling` hook with pause, backoff and de-duplication, plus fake-timer tests — FR-12 to FR-14
-- [ ] T13: `InboxDashboard` client component with interval dropdown, "N new" badge, "Last checked" and "Refresh now" — US-5 to US-7, FR-11, FR-15
-- [ ] T14: Playwright test for new mail appearing through polling — AC-7
+- [ ] T11: Polling settings in `config.ts` with startup validation (`instrumentation.ts`); `since` in the API, schema and mock provider; simulated arrivals (`MOCK_NEW_MAIL_EVERY_SECONDS`) — FR-10, FR-16, AC-8
+- [ ] T12: `useEmailPolling` hook with pause, backoff, de-duplication and highlight timeout, plus fake-timer tests — FR-12 to FR-14, AC-9 to AC-11
+- [ ] T13: `InboxDashboard` client component with interval dropdown, "N new" badge, "Last checked", "Refresh now" and polling error notice — US-5 to US-7, FR-11, FR-15
+- [ ] T14: Second Playwright server and e2e test for new mail appearing through polling — AC-7
 - [ ] T15: Merge this change into `system-spec.md` (table above) and update `specs/README.md`
+
+## Revisions
+
+| Date | Change | Why |
+| --- | --- | --- |
+| 2026-12-07 | FR-16 and "Simulated arrivals": arrivals calculated from server start (ids `mock-new-<i>`); tests run with `MOCK_NEW_MAIL_EVERY_SECONDS=0` except AC-7 | The mock is created per request and kept no state; growing mail broke AC-1 and existing tests; `getMessage` on an arrival was unspecified |
+| 2026-12-07 | "Dashboard wiring": fetch in `InboxContent` inside the existing `<Suspense>`; first-load failure shows the banner and polling waits for Retry | The page changed in T9 (skeleton scoped to `/inbox` so `/inbox/[id]` can return 404) |
+| 2026-12-07 | FR-11 and "Interval dropdown": "Default (N s)" option; invalid stored values ignored | A server default such as 45 s had no matching option |
+| 2026-12-07 | "Startup validation" via `src/instrumentation.ts` | AC-8 says validation fails when the app starts; config was only checked on the first request |
+| 2026-12-07 | AC-7: 5 s interval, arrivals every 3 s, "N new" (N ≥ 1); "E2E setup" with two servers from one build | AC-7 said 10 s while the testing plan said 5 s; with arrivals every 3 s a poll can bring more than one message |
+| 2026-12-07 | "Polling errors": notice shows the API's section 7 message | "Could not check for new mail" was not one of the section 7 messages |
+| 2026-12-07 | FR-14 cites `POLL_MAX_BACKOFF_SECONDS` (default 5 min) | FR-14 said a fixed 5 minutes while the setting is configurable |
+| 2026-12-07 | Sketch fixes: Zod 4 `z.iso.datetime()`; `since` and sorting compare times, not strings; highlight clears after 10 s; "Last checked" refreshes every 5 s | Bugs or gaps in the original sketches |
