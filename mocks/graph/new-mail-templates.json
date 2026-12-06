@@ -1,0 +1,36 @@
+{
+  "value": [
+    {
+      "id": "template-1",
+      "receivedDateTime": "2026-01-01T00:00:00Z",
+      "subject": "Build passed on main",
+      "bodyPreview": "All checks passed for the latest commit on main.",
+      "from": { "emailAddress": { "name": "CI Bot", "address": "ci-bot@fabrikam.com" } },
+      "body": { "contentType": "text", "content": "All checks passed for the latest commit on main.\n\nNo action needed." }
+    },
+    {
+      "id": "template-2",
+      "receivedDateTime": "2026-01-01T00:00:00Z",
+      "subject": "Quick question about the report",
+      "bodyPreview": "Hi, do you have a minute to go over the numbers in section 3?",
+      "from": { "emailAddress": { "name": "Priya Sharma", "address": "priya.sharma@contoso.com" } },
+      "body": { "contentType": "html", "content": "<p>Hi,</p><p>Do you have a minute to go over the numbers in section 3?</p><p>Priya</p>" }
+    },
+    {
+      "id": "template-3",
+      "receivedDateTime": "2026-01-01T00:00:00Z",
+      "subject": "Your package has shipped",
+      "bodyPreview": "Your order is on its way and should arrive in 2-3 days.",
+      "from": { "emailAddress": { "address": "orders@shop.fabrikam.com" } },
+      "body": { "contentType": "html", "content": "<p>Your order is on its way and should arrive in 2-3 days.</p>" }
+    },
+    {
+      "id": "template-4",
+      "receivedDateTime": "2026-01-01T00:00:00Z",
+      "subject": "Meeting moved to 3pm",
+      "bodyPreview": "The design review is now at 3pm in room 4.",
+      "from": { "emailAddress": { "name": "Lena Fischer", "address": "lena.fischer@contoso.com" } },
+      "body": { "contentType": "text", "content": "Hi all,\n\nThe design review is now at 3pm in room 4.\n\nLena" }
+    }
+  ]
+}

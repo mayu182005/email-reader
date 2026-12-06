@@ -1,6 +1,7 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import type { z } from 'zod';
 import fixture from '../../mocks/graph/messages.json';
+import newMailTemplates from '../../mocks/graph/new-mail-templates.json';
 import type { GraphCollection, GraphMessage } from '@/lib/mail/graph-types';
 import { graphCollectionSchema, graphMessageSchema } from '@/lib/mail/schemas';
 
@@ -91,5 +92,13 @@ describe('Graph fixture contract (FR-2, NFR-4)', () => {
     expect(parsed.some((m) => m.from && !m.from.emailAddress.name)).toBe(true);
     expect(parsed.some((m) => m.body?.content.includes('<script>'))).toBe(true);
     expect(parsed.some((m) => (m.body?.content.length ?? 0) > 2000)).toBe(true);
+  });
+});
+
+describe('new-mail template fixture contract (change 001, FR-16)', () => {
+  it('FR-16: every template is a valid Graph message', () => {
+    const result = graphCollectionSchema.safeParse(newMailTemplates);
+    expect(result.success, result.success ? '' : result.error.message).toBe(true);
+    expect(newMailTemplates.value.length).toBeGreaterThanOrEqual(4);
   });
 });

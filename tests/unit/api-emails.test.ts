@@ -9,6 +9,7 @@ async function routes(failure: Failure = 'none') {
   vi.stubEnv('MAIL_PROVIDER', 'mock');
   vi.stubEnv('MOCK_GRAPH_FAILURE', failure);
   vi.stubEnv('MOCK_GRAPH_LATENCY_MS', '0');
+  vi.stubEnv('MOCK_NEW_MAIL_EVERY_SECONDS', '0');
   const list = await import('@/app/api/emails/route');
   const one = await import('@/app/api/emails/[id]/route');
   return {
@@ -59,8 +60,36 @@ describe('GET /api/emails (FR-4, FR-9)', () => {
   it.each(['0', '51', '-1', '2.5', 'abc', ''])('FR-9: rejects top=%j with 400 BAD_REQUEST', async (top) => {
     const res = await (await routes()).list(`?top=${top}`);
     expect(res.status).toBe(400);
-    expect(await res.json()).toEqual({ error: { code: 'BAD_REQUEST', message: 'Invalid top' } });
+    expect(await res.json()).toEqual({ error: { code: 'BAD_REQUEST', message: 'Invalid top or since' } });
   });
+
+  it('FR-10: since returns only messages received at or after it (inclusive), newest first', async () => {
+    const res = await (await routes()).list(`?since=${encodeURIComponent('2026-12-02T06:30:00Z')}`);
+    expect(res.status).toBe(200);
+    const { items } = (await res.json()) as { items: EmailSummary[] };
+    expect(items.map((e) => e.receivedAt)).toEqual(['2026-12-04T11:20:00Z', '2026-12-03T14:02:00Z', '2026-12-02T06:30:00Z']);
+  });
+
+  it('FR-10: since after the newest message returns an empty list', async () => {
+    const { items } = (await (await (await routes()).list('?since=2026-12-05T00:00:00Z')).json()) as { items: EmailSummary[] };
+    expect(items).toEqual([]);
+  });
+
+  it('FR-10: since and top combine', async () => {
+    const { items } = (await (await (await routes()).list('?since=2026-11-01T00:00:00Z&top=2')).json()) as {
+      items: EmailSummary[];
+    };
+    expect(items.map((e) => e.id)).toEqual(['AAMkAGI2TG97AAA=', 'AAMkAGI2TG94AAA=']);
+  });
+
+  it.each(['yesterday', '2026-12-02', '2026-12-02T06:30:00+01:00', ''])(
+    'FR-10: rejects since=%j with 400 BAD_REQUEST',
+    async (since) => {
+      const res = await (await routes()).list(`?since=${encodeURIComponent(since)}`);
+      expect(res.status).toBe(400);
+      expect(await res.json()).toEqual({ error: { code: 'BAD_REQUEST', message: 'Invalid top or since' } });
+    },
+  );
 
   it('FR-4: ignores unknown query parameters', async () => {
     expect((await (await routes()).list('?foo=bar')).status).toBe(200);

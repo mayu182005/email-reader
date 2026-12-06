@@ -7,6 +7,9 @@ describe('config (FR-8)', () => {
       MAIL_PROVIDER: 'mock',
       MOCK_GRAPH_FAILURE: 'none',
       MOCK_GRAPH_LATENCY_MS: 0,
+      POLL_INTERVAL_SECONDS: 30,
+      POLL_MAX_BACKOFF_SECONDS: 300,
+      MOCK_NEW_MAIL_EVERY_SECONDS: 20,
     });
   });
 
@@ -21,7 +24,7 @@ describe('config (FR-8)', () => {
   });
 
   it('FR-8: treats an empty value as unset and applies the default', () => {
-    expect(parseConfig({ MAIL_PROVIDER: '', MOCK_GRAPH_FAILURE: '', MOCK_GRAPH_LATENCY_MS: '' })).toEqual({
+    expect(parseConfig({ MAIL_PROVIDER: '', MOCK_GRAPH_FAILURE: '', MOCK_GRAPH_LATENCY_MS: '' })).toMatchObject({
       MAIL_PROVIDER: 'mock',
       MOCK_GRAPH_FAILURE: 'none',
       MOCK_GRAPH_LATENCY_MS: 0,
@@ -55,5 +58,43 @@ describe('config (FR-8)', () => {
 
   it('FR-8: ignores unrelated environment variables', () => {
     expect(parseConfig({ PATH: '/usr/bin', POLL_INTERVAL_SECONDS: '30' })).not.toHaveProperty('PATH');
+  });
+});
+
+describe('polling settings (change 001: FR-10, FR-14, FR-16, AC-8)', () => {
+  it('FR-10: POLL_INTERVAL_SECONDS defaults to 30', () => {
+    expect(parseConfig({}).POLL_INTERVAL_SECONDS).toBe(30);
+  });
+
+  it.each(['5', '30', '3600'])('FR-10: accepts POLL_INTERVAL_SECONDS=%s', (v) => {
+    expect(parseConfig({ POLL_INTERVAL_SECONDS: v }).POLL_INTERVAL_SECONDS).toBe(Number(v));
+  });
+
+  it('AC-8: POLL_INTERVAL_SECONDS=2 fails validation with a clear message', () => {
+    expect(() => parseConfig({ POLL_INTERVAL_SECONDS: '2' })).toThrow(ConfigError);
+    expect(() => parseConfig({ POLL_INTERVAL_SECONDS: '2' })).toThrow(/>=5[\s\S]*POLL_INTERVAL_SECONDS/);
+  });
+
+  it.each(['4', '3601', '7.5', 'fast'])('FR-10: rejects POLL_INTERVAL_SECONDS=%s', (v) => {
+    expect(() => parseConfig({ POLL_INTERVAL_SECONDS: v })).toThrow(/POLL_INTERVAL_SECONDS/);
+  });
+
+  it('FR-14: POLL_MAX_BACKOFF_SECONDS defaults to 300 and allows 60-3600', () => {
+    expect(parseConfig({}).POLL_MAX_BACKOFF_SECONDS).toBe(300);
+    expect(parseConfig({ POLL_MAX_BACKOFF_SECONDS: '60' }).POLL_MAX_BACKOFF_SECONDS).toBe(60);
+    expect(parseConfig({ POLL_MAX_BACKOFF_SECONDS: '3600' }).POLL_MAX_BACKOFF_SECONDS).toBe(3600);
+  });
+
+  it.each(['59', '3601'])('FR-14: rejects POLL_MAX_BACKOFF_SECONDS=%s', (v) => {
+    expect(() => parseConfig({ POLL_MAX_BACKOFF_SECONDS: v })).toThrow(/POLL_MAX_BACKOFF_SECONDS/);
+  });
+
+  it('FR-16: MOCK_NEW_MAIL_EVERY_SECONDS defaults to 20; 0 turns arrivals off', () => {
+    expect(parseConfig({}).MOCK_NEW_MAIL_EVERY_SECONDS).toBe(20);
+    expect(parseConfig({ MOCK_NEW_MAIL_EVERY_SECONDS: '0' }).MOCK_NEW_MAIL_EVERY_SECONDS).toBe(0);
+  });
+
+  it.each(['-1', '1.5'])('FR-16: rejects MOCK_NEW_MAIL_EVERY_SECONDS=%s', (v) => {
+    expect(() => parseConfig({ MOCK_NEW_MAIL_EVERY_SECONDS: v })).toThrow(/MOCK_NEW_MAIL_EVERY_SECONDS/);
   });
 });

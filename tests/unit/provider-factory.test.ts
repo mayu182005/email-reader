@@ -8,7 +8,14 @@ afterEach(() => {
 async function loadFactoryWith(MAIL_PROVIDER: 'mock' | 'graph') {
   vi.resetModules();
   vi.doMock('@/lib/config', () => ({
-    config: { MAIL_PROVIDER, MOCK_GRAPH_FAILURE: 'none', MOCK_GRAPH_LATENCY_MS: 0 },
+    config: {
+      MAIL_PROVIDER,
+      MOCK_GRAPH_FAILURE: 'none',
+      MOCK_GRAPH_LATENCY_MS: 0,
+      POLL_INTERVAL_SECONDS: 30,
+      POLL_MAX_BACKOFF_SECONDS: 300,
+      MOCK_NEW_MAIL_EVERY_SECONDS: 0,
+    },
   }));
   const { getMailProvider } = await import('@/lib/mail/provider-factory');
   const { MockMailProvider } = await import('@/lib/mail/providers/mock-provider');

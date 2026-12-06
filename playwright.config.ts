@@ -18,6 +18,7 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
-    env: { MAIL_PROVIDER: 'mock', MOCK_GRAPH_FAILURE: 'none', MOCK_GRAPH_LATENCY_MS: '0' },
+    // Change 001: arrivals off so AC-1 to AC-5 see exactly the 6 fixture messages.
+    env: { MAIL_PROVIDER: 'mock', MOCK_GRAPH_FAILURE: 'none', MOCK_GRAPH_LATENCY_MS: '0', MOCK_NEW_MAIL_EVERY_SECONDS: '0' },
   },
 });

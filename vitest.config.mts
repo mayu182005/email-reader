@@ -18,5 +18,7 @@ export default defineConfig({
     // Default is node; component tests opt in with `// @vitest-environment jsdom`.
     environment: 'node',
     setupFiles: ['./tests/setup.ts'],
+    // Change 001: no simulated arrivals in unit tests unless a test turns them on (NFR-4).
+    env: { MOCK_NEW_MAIL_EVERY_SECONDS: '0' },
   },
 });

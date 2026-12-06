@@ -17,6 +17,8 @@ export interface Email extends Omit<EmailSummary, 'preview'> {
 
 export interface ListOptions {
   top?: number;
+  /** ISO 8601 UTC. Only messages received at or after this time (inclusive). Change 001, FR-10. */
+  since?: string;
 }
 
 export interface MailProvider {
