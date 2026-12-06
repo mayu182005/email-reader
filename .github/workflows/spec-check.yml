@@ -1,0 +1,34 @@
+# Fails a pull request that changes app code without touching specs/,
+# unless the PR has the "no-spec-change" label.
+name: Spec check
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+jobs:
+  spec-updated:
+    runs-on: ubuntu-latest
+    if: ${{ !contains(github.event.pull_request.labels.*.name, 'no-spec-change') }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check that code changes come with spec changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          changed=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")
+          echo "Changed files:"
+          echo "$changed"
+
+          code_changed=$(echo "$changed" | grep -E '^(src/|mocks/)' || true)
+          spec_changed=$(echo "$changed" | grep -E '^specs/' || true)
+
+          if [ -n "$code_changed" ] && [ -z "$spec_changed" ]; then
+            echo "::error::This PR changes src/ or mocks/ but not specs/. Update the spec first, or add the 'no-spec-change' label for refactors and other changes that don't alter behaviour."
+            exit 1
+          fi
+          echo "Spec check passed."
