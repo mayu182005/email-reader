@@ -379,7 +379,7 @@ The work splits into 10 small tasks. Each one can be reviewed and tested on its 
 - [x] T4: Domain types, `MailProvider` interface and mapper with unit tests — FR-1, FR-3, FR-7
 - [x] T5: `MockMailProvider` with sorting, `top`, latency and failure simulation — FR-2, FR-9
 - [x] T6: `MailError` and `toErrorResponse` mapping — section 7
-- [ ] T7: `GET /api/emails` and `GET /api/emails/[id]` with route tests — FR-4, FR-5
+- [x] T7: `GET /api/emails` and `GET /api/emails/[id]` with route tests — FR-4, FR-5
 - [ ] T8: `/inbox` list page with loading, empty and error states — US-1, US-2
 - [ ] T9: `/inbox/[id]` detail page with sanitized `EmailBody` and not-found page — US-3, FR-6
 - [ ] T10: Playwright e2e covering the acceptance criteria
